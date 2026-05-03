@@ -10,8 +10,11 @@ import io.restassured.path.json.JsonPath;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import pojo.AddPlacePojo;
+import pojo.LoginPayloadPojo;
+import testdata.LoginTestData;
 import testdata.TestDataBuild;
 import utils.APIResources;
+import utils.MySqlUtils;
 import utils.ReusableMethods;
 
 
@@ -20,24 +23,23 @@ public class StepDefinitions {
 	//request specification
 	RequestSpecification reqSpec;
 	
-	//test data
-	TestDataBuild testData ;
+	LoginTestData loginPayload ;
 	
-	AddPlacePojo reqBody;
+	LoginPayloadPojo loginReqBody ;
 	
 	//json path
 	JsonPath js;
 	
 	Response response;
-	
 
-@Given("Add Place with {string}  {string} {string}")
-	public void add_place_with(String name, String address, String language) {
+@Given("Login payload with {string} {string}")
+public void login_payload_with(String username, String password) {
     // Write code here that turns the phrase above into concrete actions
-	reqSpec=ReusableMethods.getRequestSpecification();
-	testData = new TestDataBuild();
-	reqBody = testData.addPlacePayload(name, address, language);
+	reqSpec=ReusableMethods.getLoginRequestSpecification();
+	loginPayload = new LoginTestData();
+	loginReqBody = loginPayload.addLoginTestData(username, password);
 }
+
 
 @When("user calls {string} with {string} http request")
 public void user_calls_with_http_request(String resourceName,String requestType) {
@@ -48,11 +50,12 @@ public void user_calls_with_http_request(String resourceName,String requestType)
 	response = RestAssured
 	.given()
 	.spec(reqSpec)
-	.body(reqBody)
+	.body(loginReqBody)
 	.when()
 	.post(resourceAPI.getResource().toString());
 	js=new JsonPath(response.asString());
 }
+
 
 @Then("the API call got success with status code {int}")
 public void the_api_call_got_success_with_status_code(int expectedResponseCode) {
@@ -61,21 +64,13 @@ public void the_api_call_got_success_with_status_code(int expectedResponseCode) 
 	Assert.assertEquals("Status code mismatch", expectedResponseCode, actualResponseCode);
 }
 
-@Then("{string} in response body is {string}")
-public void in_response_body_is(String responsekey, String responseExpectedValue) {
+@Then("{string} is present in response body")
+public void is_present_in_response_body(String key) {
     // Write code here that turns the phrase above into concrete actions
-	String responseActualValue=js.getString(responsekey);
-	Assert.assertEquals("Status value mismatch", responseExpectedValue, responseActualValue);
-}
-
-@Then("verify place_Id created maps to {string} using {string}")
-public void verify_place_id_created_maps_to_using(String responsekey, String responseExpectedValue) {
-    // Write code here that turns the phrase above into concrete actions
-	
-	String responseActualValue=js.getString(responsekey);
-	Assert.assertEquals("Status value mismatch", responseExpectedValue, responseActualValue);
-}
-
-
+	String value = js.getString(key);
+	 Assert.assertTrue(
+		        "Key '" + key + "' is missing in response.\nResponse was:\n" + js.getString("errorMessage"),
+		        value != null && !value.isEmpty()
+		    );}
 
 }

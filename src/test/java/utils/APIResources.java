@@ -2,10 +2,7 @@ package utils;
 
 
 public enum APIResources {
-	 AddPlaceAPI("/maps/api/place/add/json"),
-	    GetPlaceAPI("/maps/api/place/get/json"),
-	    DeletePlaceAPI("/maps/api/place/delete/json");
-
+		LoginAPI("/preLogin/playerLogin");
 	    private String resource;
 
 	    // Constructor (REQUIRED)
